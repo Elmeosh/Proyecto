@@ -27,11 +27,17 @@ body.f2{background-image:url(fondo2.jpg)}
 main{box-shadow:0 12px 40px #0006}
 body.personal{padding:0}
 main.escena{position:relative;padding:0;border-radius:0;box-shadow:none;background:none;max-width:none;width:min(100vw,calc(100vh * var(--r)));width:min(100vw,calc(100dvh * var(--r)));container-type:inline-size;color:#1d1650}
-.escena img{display:block;width:100%;height:auto}
+.escena img{display:block;width:100%;height:auto;clip-path:inset(0 2px 0 0)}
 .cartel{position:absolute;transform:translate(-50%,-50%) rotate(var(--giro));display:flex;align-items:center;justify-content:center;overflow:hidden}
 .cartel div{width:100%}
 .cartel h1{font-size:1.25em;margin:0 0 .3em;line-height:1.1}
 .cartel p{font-size:1em;margin:0;line-height:1.2}
+main.pregunta{background:none;box-shadow:none;padding:0;color:#fff}
+.pregunta h1{font-size:2rem;text-shadow:0 0 4px #1d1650,0 0 8px #1d1650,0 2px 12px #1d1650}
+.pregunta .zona{width:260px;height:150px;margin:8px auto 0}
+.pregunta .btn{top:50px;width:110px;box-shadow:0 4px 14px #0008}
+.pregunta .si{left:10px}
+.pregunta .no{left:140px}
 </style>
 </head>
 <body>
@@ -41,7 +47,7 @@ main.escena{position:relative;padding:0;border-radius:0;box-shadow:none;backgrou
 // Cada amigo: la clave es lo que va después del # en el link (en minúsculas aquí)
 // cartel = posición del texto sobre el cartel blanco (en % de la imagen; giro en grados)
 const amigos = {
-  nini: { texto: "¡Estás invitada a mi cumpleaños, mi amor!", fondo: "nini.jpg", ancho: 672, alto: 1454,
+  nini: { texto: "¡Estás invitada a mi cumpleaños, mi amor!", fondo: "nini.jpg?v=2", ancho: 672, alto: 1454,
           color: "#ffd9e4", cartel: { x: 25.3, y: 70.5, w: 38.5, h: 12.8, giro: 20 } },
   srfrancoss: { texto: "Tesquack te invita al cumpleaños de tu mejor amigo", fondo: "srfrancoss.jpg", ancho: 756, alto: 1344,
           color: "#dff3f8", cartel: { x: 50.5, y: 63.8, w: 65, h: 19.5, giro: -9.6 } }
@@ -70,17 +76,17 @@ function mostrar() {
   app.removeAttribute("style");
   document.body.className = "f" + (Math.min(paso, 2) + 1);
   if (paso >= preguntas.length) return invitacion();
+  app.className = "pregunta";
   const q = preguntas[paso];
   app.innerHTML = `<h1>${q.texto}</h1><div class="zona"><button class="btn si">Sí</button><a class="btn no" tabindex="0" role="button">No</a></div>`;
   app.querySelector(".si").onclick = () => { paso++; mostrar(); };
   const no = app.querySelector(".no"), zona = app.querySelector(".zona");
   let n = 0;
+  // Lugares fijos y cercanos donde salta el "No" (x, y dentro de la zona)
+  const lugares = [[140,0],[75,102],[10,0],[140,102],[75,0],[140,50]];
   function escapar() {
+    const [x, y] = lugares[n % lugares.length];
     n++;
-    const maxX = zona.clientWidth - no.offsetWidth, maxY = zona.clientHeight - no.offsetHeight;
-    let x, y;
-    do { x = Math.random() * maxX; y = Math.random() * maxY; }
-    while (Math.hypot(x - no.offsetLeft, y - no.offsetTop) < 70);
     no.style.left = x + "px"; no.style.top = y + "px";
     if (n >= ESCAPES) setTimeout(() => {
       no.href = q.video; no.target = "_blank"; no.rel = "noopener";

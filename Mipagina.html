@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¿Quieres divertirte?</title>
+<meta name="claude:search" content="Invitación de cumpleaños interactiva en español. Se responden preguntas con botones, donde el botón No se escapa, hasta llegar a la invitación. Fondo de color y botones grandes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--fondo:#3a2bd0;--papel:#fff;--tinta:#1d1650;--si:#ffd23f;--no:#ff6f91;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--fondo:#14103a;--papel:#251e63;--tinta:#fff}}
+:root[data-theme="dark"]{color-scheme:dark;--fondo:#14103a;--papel:#251e63;--tinta:#fff}
+*{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--fondo) center/cover no-repeat;font-family:Fredoka,system-ui,sans-serif;display:grid;place-items:center;padding:16px}
+main{background:var(--papel);color:var(--tinta);width:100%;max-width:420px;border-radius:28px;padding:32px 24px;text-align:center}
+h1{font-family:Fredoka,system-ui,sans-serif;font-weight:600;font-size:2.2rem;line-height:1.15;margin:0 0 12px}
+p{font-size:1.1rem;margin:8px 0}
+.zona{position:relative;height:240px;margin-top:16px}
+.btn{position:absolute;top:90px;width:120px;padding:14px 0;border:0;border-radius:99px;font:600 1.2rem Fredoka,system-ui,sans-serif;text-align:center;text-decoration:none;color:#1d1650;cursor:pointer;transition:left .18s,top .18s}
+.si{background:var(--si);left:calc(50% - 130px)}
+.no{background:var(--no);left:calc(50% + 10px)}
+.btn:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+body.f1{background-image:url(fondo1.jpg)}
+body.f2{background-image:url(fondo2.jpg)}
+main{box-shadow:0 12px 40px #0006}
+body.personal{padding:0}
+main.escena{position:relative;padding:0;border-radius:0;box-shadow:none;background:none;max-width:none;width:min(100vw,calc(100vh * var(--r)));width:min(100vw,calc(100dvh * var(--r)));container-type:inline-size;color:#1d1650}
+.escena img{display:block;width:100%;height:auto}
+.cartel{position:absolute;transform:translate(-50%,-50%) rotate(var(--giro));display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cartel div{width:100%}
+.cartel h1{font-size:1.25em;margin:0 0 .3em;line-height:1.1}
+.cartel p{font-size:1em;margin:0;line-height:1.2}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// ===== EDITAR AQUÍ =====
+// Cada amigo: la clave es lo que va después del # en el link (en minúsculas aquí)
+// cartel = posición del texto sobre el cartel blanco (en % de la imagen; giro en grados)
+const amigos = {
+  nini: { texto: "¡Estás invitada a mi cumpleaños, mi amor!", fondo: "nini.jpg", ancho: 672, alto: 1454,
+          color: "#ffd9e4", cartel: { x: 25.3, y: 70.5, w: 38.5, h: 12.8, giro: 20 } },
+  srfrancoss: { texto: "Tesquack te invita al cumpleaños de tu mejor amigo", fondo: "srfrancoss.jpg", ancho: 756, alto: 1344,
+          color: "#dff3f8", cartel: { x: 50.5, y: 63.8, w: 65, h: 19.5, giro: -9.6 } }
+};
+const general = { nombre: "tú", broma: "" };
+const fiesta = { fecha: "23 de diciembre de 2026", hora: "19:00 hrs", lugar: "Pasaje Naturalista George Handisyd 01045" };
+const preguntas = [
+  { texto: "¿Quieres divertirte?", video: "https://www.youtube.com/watch?v=68n2D-Xvv30" },
+  { texto: "¿Estás disponible el 23 de diciembre de 2026?", video: "https://www.youtube.com/watch?v=e-q4AMk56kw" }
+];
+const ESCAPES = 6; // veces que el "No" se escapa antes de dejarse tocar
+// =======================
+
+const app = document.getElementById("app");
+let paso = 0;
+
+function datos() {
+  const k = location.hash.slice(1).toLowerCase();
+  return Object.prototype.hasOwnProperty.call(amigos, k) ? amigos[k] : general;
+}
+
+function mostrar() {
+  document.body.style.backgroundImage = "";
+  document.body.style.backgroundColor = "";
+  app.className = "";
+  app.removeAttribute("style");
+  document.body.className = "f" + (Math.min(paso, 2) + 1);
+  if (paso >= preguntas.length) return invitacion();
+  const q = preguntas[paso];
+  app.innerHTML = `<h1>${q.texto}</h1><div class="zona"><button class="btn si">Sí</button><a class="btn no" tabindex="0" role="button">No</a></div>`;
+  app.querySelector(".si").onclick = () => { paso++; mostrar(); };
+  const no = app.querySelector(".no"), zona = app.querySelector(".zona");
+  let n = 0;
+  function escapar() {
+    n++;
+    const maxX = zona.clientWidth - no.offsetWidth, maxY = zona.clientHeight - no.offsetHeight;
+    let x, y;
+    do { x = Math.random() * maxX; y = Math.random() * maxY; }
+    while (Math.hypot(x - no.offsetLeft, y - no.offsetTop) < 70);
+    no.style.left = x + "px"; no.style.top = y + "px";
+    if (n >= ESCAPES) setTimeout(() => {
+      no.href = q.video; no.target = "_blank"; no.rel = "noopener";
+    }, 0);
+  }
+  no.addEventListener("pointerenter", e => { if (e.pointerType === "mouse" && n < ESCAPES) escapar(); });
+  no.addEventListener("click", e => { if (n < ESCAPES) { e.preventDefault(); escapar(); } });
+  no.addEventListener("keydown", e => { if (e.key === "Enter" && !no.href) escapar(); });
+}
+
+function invitacion() {
+  const a = datos();
+  document.body.className = "f3";
+  if (a.fondo) return personal(a);
+  app.innerHTML = `<h1>¡${a.nombre === "tú" ? "Estás" : a.nombre + ", estás"} invitado a mi cumpleaños!</h1>
+  ${a.broma ? `<p>${a.broma}</p>` : ""}
+  <p><b>Fecha:</b> ${fiesta.fecha}<br><b>Hora:</b> ${fiesta.hora}<br><b>Lugar:</b> ${fiesta.lugar}</p>`;
+}
+
+function personal(a) {
+  const c = a.cartel;
+  document.body.className = "personal";
+  document.body.style.backgroundColor = a.color;
+  app.className = "escena";
+  app.style.setProperty("--r", a.ancho / a.alto);
+  app.innerHTML = `<img src="${a.fondo}" width="${a.ancho}" height="${a.alto}" alt="">
+  <div class="cartel" style="left:${c.x}%;top:${c.y}%;width:${c.w}%;height:${c.h}%;--giro:${c.giro}deg"><div><h1>${a.texto}</h1>
+  <p><b>Fecha:</b> ${fiesta.fecha}<br><b>Hora:</b> ${fiesta.hora}<br><b>Lugar:</b> ${fiesta.lugar}</p></div></div>`;
+  ajustar();
+}
+
+// Achica el texto hasta que quepa dentro del cartel
+function ajustar() {
+  const caja = app.querySelector(".cartel");
+  if (!caja) return;
+  const h = caja.firstElementChild;
+  let t = app.clientWidth * 0.06;
+  h.style.fontSize = t + "px";
+  while (t > 6 && (h.offsetHeight > caja.clientHeight || h.scrollWidth > caja.clientWidth)) h.style.fontSize = (t -= .5) + "px";
+}
+addEventListener("resize", ajustar);
+document.fonts && document.fonts.ready.then(ajustar);
+
+addEventListener("hashchange", () => { paso = 0; mostrar(); });
+mostrar();
+</script>
+</body>
+</html>

@@ -64,10 +64,13 @@ const preguntas = [
   { texto: "¿Estás disponible el 23 de diciembre de 2026?", video: "https://www.youtube.com/watch?v=e-q4AMk56kw" }
 ];
 const ESCAPES = 6; // veces que el "No" se escapa antes de dejarse tocar
+const CANCION = "musica.mp3"; // suena al llegar a la invitación
 // =======================
 
 const app = document.getElementById("app");
 let paso = 0;
+const musica = new Audio(CANCION);
+musica.loop = true;
 
 function datos() {
   const k = location.hash.slice(1).toLowerCase();
@@ -84,7 +87,12 @@ function mostrar() {
   app.className = "pregunta";
   const q = preguntas[paso];
   app.innerHTML = `<h1>${q.texto}</h1><div class="zona"><button class="btn si">Sí</button><a class="btn no" tabindex="0" role="button">No</a></div>`;
-  app.querySelector(".si").onclick = () => { paso++; mostrar(); };
+  app.querySelector(".si").onclick = () => {
+    paso++;
+    // El celular solo deja sonar la música justo al tocar un botón
+    if (paso >= preguntas.length) musica.play().catch(() => {});
+    mostrar();
+  };
   const no = app.querySelector(".no"), zona = app.querySelector(".zona");
   let n = 0;
   // Lugares fijos y cercanos donde salta el "No" (x, y dentro de la zona)
@@ -135,7 +143,7 @@ function ajustar() {
 addEventListener("resize", ajustar);
 document.fonts && document.fonts.ready.then(ajustar);
 
-addEventListener("hashchange", () => { paso = 0; mostrar(); });
+addEventListener("hashchange", () => { musica.pause(); musica.currentTime = 0; paso = 0; mostrar(); });
 mostrar();
 </script>
 </body>

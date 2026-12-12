@@ -30,6 +30,7 @@ main.escena{position:relative;padding:0;border-radius:0;box-shadow:none;backgrou
 .escena img{display:block;width:100%;height:auto;clip-path:inset(0 2px 0 0)}
 .cartel{position:absolute;transform:translate(-50%,-50%) rotate(var(--giro));display:flex;align-items:center;justify-content:center;overflow:hidden}
 .cartel div{width:100%}
+.halo{text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}
 .cartel h1{font-size:1.25em;margin:0 0 .3em;line-height:1.1}
 .cartel p{font-size:1em;margin:0;line-height:1.2}
 main.pregunta{background:none;box-shadow:none;padding:0;color:#fff}
@@ -50,7 +51,11 @@ const amigos = {
   nini: { texto: "¡Estás invitada a mi cumpleaños, mi amor!", fondo: "nini.jpg?v=2", ancho: 672, alto: 1454,
           color: "#ffd9e4", cartel: { x: 25.3, y: 70.5, w: 38.5, h: 12.8, giro: 20 } },
   srfrancoss: { texto: "Tesquack te invita al cumpleaños de tu mejor amigo", fondo: "srfrancoss.jpg", ancho: 756, alto: 1344,
-          color: "#dff3f8", cartel: { x: 50.5, y: 63.8, w: 65, h: 19.5, giro: -9.6 } }
+          color: "#dff3f8", cartel: { x: 50.5, y: 63.8, w: 65, h: 19.5, giro: -9.6 } },
+  xitos: { texto: "Goku te invita al cumpleaños de kevin, te esperamos Kronotatabautizador", fondo: "xitos.jpg", ancho: 832, alto: 1178,
+          color: "#ffffff", halo: true, cartel: { x: 49, y: 52.45, w: 30.5, h: 12.6, giro: 0 } },
+  rodolfo: { texto: "Sonic te invita al cumpleaños mas tea de la historia", fondo: "rodolfo.jpg", ancho: 1024, alto: 1024,
+          color: "#ffffff", cartel: { x: 19.35, y: 26.4, w: 26.8, h: 15.2, giro: -18 } }
 };
 const general = { nombre: "tú", broma: "" };
 const fiesta = { fecha: "23 de diciembre de 2026", hora: "19:00 hrs", lugar: "Pasaje Naturalista George Handisyd 01045" };
@@ -113,7 +118,7 @@ function personal(a) {
   app.className = "escena";
   app.style.setProperty("--r", a.ancho / a.alto);
   app.innerHTML = `<img src="${a.fondo}" width="${a.ancho}" height="${a.alto}" alt="">
-  <div class="cartel" style="left:${c.x}%;top:${c.y}%;width:${c.w}%;height:${c.h}%;--giro:${c.giro}deg"><div><h1>${a.texto}</h1>
+  <div class="cartel${a.halo ? " halo" : ""}" style="left:${c.x}%;top:${c.y}%;width:${c.w}%;height:${c.h}%;--giro:${c.giro}deg"><div><h1>${a.texto}</h1>
   <p><b>Fecha:</b> ${fiesta.fecha}<br><b>Hora:</b> ${fiesta.hora}<br><b>Lugar:</b> ${fiesta.lugar}</p></div></div>`;
   ajustar();
 }
@@ -125,7 +130,7 @@ function ajustar() {
   const h = caja.firstElementChild;
   let t = app.clientWidth * 0.06;
   h.style.fontSize = t + "px";
-  while (t > 6 && (h.offsetHeight > caja.clientHeight || h.scrollWidth > caja.clientWidth)) h.style.fontSize = (t -= .5) + "px";
+  while (t > 3 && (h.offsetHeight > caja.clientHeight || h.scrollWidth > caja.clientWidth)) h.style.fontSize = (t -= .5) + "px";
 }
 addEventListener("resize", ajustar);
 document.fonts && document.fonts.ready.then(ajustar);
